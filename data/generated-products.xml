@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<products xmlns="http://algebra.hr/issfinal/soap">
+    <product>
+        <id>267013f4-62bb-49ce-bcb4-52190e046e19</id>
+        <name>Test Keyboard USB</name>
+        <description>Mechanical gaming keyboard with RGB lighting</description>
+        <price>49.99</price>
+        <currency>EUR</currency>
+        <category>Accessories</category>
+        <stock>150</stock>
+        <imageUrl>https://example.com/keyboard.jpg</imageUrl>
+        <active>true</active>
+    </product>
+    <product>
+        <id>e4df0516-5b00-487e-89f8-a5887afe7ab1</id>
+        <name>ps-e2e</name>
+        <description>ps-created</description>
+        <price>1.23</price>
+        <currency>EUR</currency>
+        <category>e2e</category>
+        <stock>1</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>e1ab27ed-d6d1-4002-80a3-202d4fe308f6</id>
+        <name>imp-ps</name>
+        <price>3.00</price>
+        <active>false</active>
+    </product>
+    <product>
+        <id>0749da22-31c2-4e9b-8e72-4cac88c9a6e7</id>
+        <name>imp-xml-ps</name>
+        <price>4.00</price>
+        <active>false</active>
+    </product>
+    <product>
+        <id>d76ee15d-b8cb-4763-8be8-d4bf3fd6c43e</id>
+        <name>imp-ps</name>
+        <price>3.00</price>
+        <active>false</active>
+    </product>
+    <product>
+        <id>80b88e5b-2683-489c-88d2-b75af645a99f</id>
+        <name>file-xml-e2e-2</name>
+        <price>66.66</price>
+        <category>E2E</category>
+        <active>false</active>
+    </product>
+    <product>
+        <id>0a7cd0ca-6f37-4ae3-a2d7-948ecd252297</id>
+        <name>Premium Wireless Headphones</name>
+        <description>High-quality noise-cancelling Bluetooth headphones</description>
+        <price>199.99</price>
+        <currency>EUR</currency>
+        <category>Audio</category>
+        <stock>50</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>ae99f9ef-60c1-4d7a-8709-ecb7f0eae8c5</id>
+        <name>4K Webcam Pro</name>
+        <description>Ultra HD webcam with auto-focus</description>
+        <price>149.99</price>
+        <currency>EUR</currency>
+        <category>Electronics</category>
+        <stock>30</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>1faca38a-f401-4780-b92e-92720967321c</id>
+        <name>Premium Wireless Headphones</name>
+        <description>High-quality noise-cancelling Bluetooth headphones</description>
+        <price>199.99</price>
+        <currency>EUR</currency>
+        <category>Audio</category>
+        <stock>50</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>64e770cc-5594-4733-83ef-be405d6bc19d</id>
+        <name>4K Webcam Pro</name>
+        <description>Ultra HD webcam with auto-focus</description>
+        <price>149.99</price>
+        <currency>EUR</currency>
+        <category>Electronics</category>
+        <stock>30</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>86e0574c-821b-4ae5-9664-54bccf0511d3</id>
+        <name>json-inline</name>
+        <description>d</description>
+        <price>11.00</price>
+        <currency>EUR</currency>
+        <category>T</category>
+        <stock>1</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>290fe106-ab58-4b22-b669-8b0b14d86fe9</id>
+        <name>file-json-inline-e2e</name>
+        <description>from synthetic file</description>
+        <price>77.77</price>
+        <currency>EUR</currency>
+        <category>E2E</category>
+        <stock>1</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>65e39052-d07c-4faf-a7c9-e44c75739a23</id>
+        <name>Premium Wireless Headphones</name>
+        <description>High-quality noise-cancelling Bluetooth headphones</description>
+        <price>199.99</price>
+        <currency>EUR</currency>
+        <category>Audio</category>
+        <stock>50</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>3cc44c4e-fbe5-4efc-a75d-1a8651934c23</id>
+        <name>Premium Wireless Headphones</name>
+        <description>High-quality noise-cancelling Bluetooth headphones</description>
+        <price>199.99</price>
+        <currency>EUR</currency>
+        <category>Audio</category>
+        <stock>50</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>2bca7f99-481c-47d9-8e80-e289500781fa</id>
+        <name>4K Webcam Pro</name>
+        <description>Ultra HD webcam with auto-focus</description>
+        <price>149.99</price>
+        <currency>EUR</currency>
+        <category>Electronics</category>
+        <stock>30</stock>
+        <active>true</active>
+    </product>
+    <product>
+        <id>0e4eaa33-b80e-41af-8682-bde46874f5f6</id>
+        <name>Premium Wireless Headphones</name>
+        <description>High-quality noise-cancelling Bluetooth headphones</description>
+        <price>199.99</price>
+        <currency>EUR</currency>
+        <category>Audio</category>
+        <stock>50</stock>
+        <active>true</active>
+    </product>
+</products>

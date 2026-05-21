@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<product>
+  <name>Imported Desk Stand</name>
+  <description>Adjustable stand for laptops and tablets</description>
+  <price>39.99</price>
+  <currency>EUR</currency>
+  <category>Office</category>
+  <stock>25</stock>
+  <active>true</active>
+</product>

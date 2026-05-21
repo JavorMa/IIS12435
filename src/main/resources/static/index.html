@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISS Final Interoperability Hub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Interoperability project</p>
+        <div id="loginPanel" class="panel login-panel hero-login">
+          <h2>Sign in</h2>
+          <form id="loginForm" class="form-grid">
+            <input id="username" placeholder="Username" value="reader" />
+            <input id="password" placeholder="Password" type="password" value="reader123" />
+            <div class="hero-login-actions">
+              <button type="submit">Sign in</button>
+              <button type="button" class="secondary" id="logoutBtn">Sign out</button>
+            </div>
+          </form>
+          <p class="hint">Read-only: <strong>reader / reader123</strong>. Full access: <strong>admin / admin123</strong>.</p>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="badge-row">
+          <span id="roleBadge" class="badge">No role</span>
+          <span id="sourceBadge" class="badge ghost">Offline</span>
+          <span class="badge ghost">Java 21</span>
+          <span class="badge ghost">Spring Boot</span>
+          <button id="logoutMainBtn" class="secondary" style="display:none; margin-left:8px;">Logout</button>
+        </div>
+        <div class="source-row">
+          <span class="source-label">Data source</span>
+          <button id="sourceToggleBtn" type="button" class="secondary">Switch to online</button>
+        </div>
+        <div class="token-panel">
+          <div class="field-label">Access token (HttpOnly cookie)</div>
+          <textarea id="accessToken" readonly rows="4" placeholder="Stored in secure cookie"></textarea>
+        </div>
+        <div class="token-panel">
+          <div class="field-label">Refresh token (HttpOnly cookie)</div>
+          <textarea id="refreshToken" readonly rows="4" placeholder="Stored in secure cookie"></textarea>
+        </div>
+      </div>
+    </header>
+  </header>
+  
+
+    <main id="appContent" class="grid" hidden>
+      <section class="panel">
+        <div class="section-head">
+          <h2>Products</h2>
+          <div>
+            <button id="loadProductsBtn" class="secondary">Load Products</button>
+            <button id="reloadProductsBtn" class="secondary">Reload</button>
+            <button id="clearProductsBtn" class="secondary">Clear</button>
+          </div>
+        </div>
+        <div id="products" class="cards"></div>
+        <div class="form-grid two-col">
+          <input id="productId" placeholder="Product ID (for update/delete)" />
+          <input id="productName" placeholder="Name" />
+          <input id="productPrice" placeholder="Price" type="number" step="0.01" />
+          <input id="productCategory" placeholder="Category" />
+          <textarea id="productDescription" placeholder="Description"></textarea>
+          <textarea id="productPayload" placeholder='Extra JSON attributes, e.g. {"brand":"ACME"}'></textarea>
+        </div>
+        <div class="action-row">
+          <button id="createProductBtn">Create</button>
+          <button id="updateProductBtn" class="secondary">Update</button>
+          <button id="deleteProductBtn" class="danger">Delete</button>
+        </div>
+      </section>
+
+      <section class="panel tab-panel" data-tab-panel="import">
+        <h2>XML + JSON import</h2>
+        <div class="form-grid">
+          <div style="display: grid; gap: 8px; grid-column: 1 / -1;">
+            <div>
+              <div class="field-label">XML Product</div>
+              <textarea id="xmlInput" placeholder="Paste or generate XML here" rows="8" style="font-family: monospace; font-size: 12px;"></textarea>
+              <div class="action-row" style="margin-top: 8px;">
+                <button id="loadXmlExampleBtn" type="button" class="secondary">Load example XML</button>
+                <button id="validateXmlBtn" type="button" class="secondary">Validate XML</button>
+                <button id="saveXmlBtn" type="button">Save from XML</button>
+                <button id="downloadXmlBtn" type="button" class="secondary">Download XML</button>
+              </div>
+              <div id="xmlValidationResult" style="margin-top: 8px; padding: 8px; background: #f5f5f5; border-radius: 4px; display: none; font-size: 13px;"></div>
+            </div>
+            
+            <div>
+              <div class="field-label">JSON Product</div>
+              <textarea id="jsonInput" placeholder="Paste or generate JSON here" rows="8" style="font-family: monospace; font-size: 12px;"></textarea>
+              <div class="action-row" style="margin-top: 8px;">
+                <button id="loadJsonExampleBtn" type="button" class="secondary">Load example JSON</button>
+                <button id="validateJsonBtn" type="button" class="secondary">Validate JSON</button>
+                <button id="saveJsonBtn" type="button">Save from JSON</button>
+                <button id="downloadJsonBtn" type="button" class="secondary">Download JSON</button>
+              </div>
+              <div id="jsonValidationResult" style="margin-top: 8px; padding: 8px; background: #f5f5f5; border-radius: 4px; display: none; font-size: 13px;"></div>
+            </div>
+          </div>
+          
+          <p style="grid-column: 1 / -1; margin-top: 16px; font-size: 13px; color: #666;">Or import from files:</p>
+          <input id="xmlFile" type="file" accept=".xml" />
+          <input id="jsonFile" type="file" accept=".json" />
+          <button id="importBtn" style="grid-column: 1 / -1;">Validate and import files</button>
+        </div>
+      </section>
+
+      <section class="panel tab-panel" data-tab-panel="integrations">
+        <h2>SOAP XPath search</h2>
+        <div class="form-grid">
+          <input id="soapQuery" placeholder="Search term" />
+          <button id="soapSearchBtn">Search via SOAP service</button>
+        </div>
+        <pre id="soapResults" class="output"></pre>
+
+        <h2>Weather gRPC service</h2>
+        <div class="form-grid">
+          <input id="cityQuery" placeholder="City or part of city name" />
+          <button id="weatherSearchBtn">Find temperature</button>
+        </div>
+        <pre id="weatherResults" class="output"></pre>
+      </section>
+
+      <section class="panel tab-panel" data-tab-panel="graphql">
+        <h2>GraphQL</h2>
+        <textarea id="graphqlQuery" rows="6">query { products { id name price category } }</textarea>
+        <div class="action-row">
+          <button id="graphqlBtn">Run GraphQL</button>
+        </div>
+        <pre id="graphqlResults" class="output"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      role: localStorage.getItem('role') || '',
+      productSource: localStorage.getItem('productSource') || 'CUSTOM'
+    };
+
+    const xmlExample = `<?xml version="1.0" encoding="UTF-8"?>
+<product>
+  <name>Premium Wireless Headphones</name>
+  <description>High-quality noise-cancelling Bluetooth headphones</description>
+  <price>199.99</price>
+  <currency>EUR</currency>
+  <category>Audio</category>
+  <stock>50</stock>
+  <active>true</active>
+</product>`;
+
+    const jsonExample = `{
+  "name": "4K Webcam Pro",
+  "description": "Ultra HD webcam with auto-focus",
+  "price": 149.99,
+  "currency": "EUR",
+  "category": "Electronics",
+  "stock": 30,
+  "active": true
+}`;
+
+    async function apiFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (!(options.body instanceof FormData) && !headers.has('Content-Type') && options.body) {
+        headers.set('Content-Type', 'application/json');
+      }
+      const response = await fetch(url, { ...options, headers, credentials: 'include' });
+      if (!response.ok) {
+        const contentType = response.headers.get('content-type') || '';
+        let message = response.statusText || `HTTP ${response.status}`;
+        let body = null;
+        if (contentType.includes('application/json')) {
+          try {
+            body = await response.json();
+            message = body.detail || body.message || body.title || JSON.stringify(body);
+          } catch {
+            message = response.statusText || `HTTP ${response.status}`;
+          }
+        } else {
+          const text = await response.text();
+          message = text || response.statusText || `HTTP ${response.status}`;
+        }
+        const error = new Error(message);
+        error.status = response.status;
+        error.body = body;
+        throw error;
+      }
+      const contentType = response.headers.get('content-type') || '';
+      return contentType.includes('application/json') ? response.json() : response.text();
+    }
+
+    function showAppForAuth(show) {
+      const app = document.getElementById('appContent');
+      const login = document.getElementById('loginPanel');
+      if (app) app.hidden = !show;
+      if (login) login.hidden = show;
+    }
+
+    function applyRoleUi() {
+      const fullAccess = state.role === 'ROLE_FULL_ACCESS';
+      const createBtn = document.getElementById('createProductBtn');
+      const updateBtn = document.getElementById('updateProductBtn');
+      const deleteBtn = document.getElementById('deleteProductBtn');
+      const importBtn = document.getElementById('importBtn');
+      const logoutMain = document.getElementById('logoutMainBtn');
+      if (createBtn) createBtn.style.display = fullAccess ? 'inline-flex' : 'none';
+      if (updateBtn) updateBtn.style.display = fullAccess ? 'inline-flex' : 'none';
+      if (deleteBtn) deleteBtn.style.display = fullAccess ? 'inline-flex' : 'none';
+      if (importBtn) importBtn.style.display = fullAccess ? 'inline-flex' : 'none';
+      if (logoutMain) logoutMain.style.display = state.role ? 'inline-flex' : 'none';
+    }
+
+    function applySourceUi() {
+      const online = state.productSource === 'PUBLIC';
+      const badge = document.getElementById('sourceBadge');
+      const toggleBtn = document.getElementById('sourceToggleBtn');
+      if (badge) badge.textContent = online ? 'Online' : 'Offline';
+      if (toggleBtn) toggleBtn.textContent = online ? 'Switch to offline' : 'Switch to online';
+    }
+
+    function clearAuthState() {
+      localStorage.removeItem('role');
+      state.role = '';
+      const roleBadge = document.getElementById('roleBadge');
+      if (roleBadge) roleBadge.textContent = 'No role';
+      applyRoleUi();
+      showAppForAuth(false);
+    }
+
+    function renderProductCard(product, includeActions = false) {
+      const encodedProduct = encodeURIComponent(JSON.stringify(product));
+      const actions = includeActions
+        ? `
+          <div class="action-row card-actions">
+            <button type="button" class="secondary card-edit-btn" data-product="${encodedProduct}">Edit</button>
+            <button type="button" class="danger card-delete-btn" data-id="${product.id}">Delete</button>
+          </div>`
+        : '';
+
+      return `
+        <article class="card">
+          <h3>${product.name || 'Unnamed product'}</h3>
+          <p><strong>ID:</strong> ${product.id}</p>
+          <p><strong>Source:</strong> ${product._source || 'custom'}</p>
+          <p><strong>Price:</strong> ${product.price ?? '-'}</p>
+          <p><strong>Category:</strong> ${product.category || '-'}</p>
+          <p>${product.description || ''}</p>
+          ${actions}
+        </article>`;
+    }
+
+    function renderCards(products) {
+      const container = document.getElementById('products');
+      if (!container) return;
+      container.innerHTML = products?.length
+        ? products.map(product => renderProductCard(product, state.role === 'ROLE_FULL_ACCESS')).join('')
+        : '<div class="card"><p>No items found.</p></div>';
+    }
+
+    function getProductPayload() {
+      return {
+        name: document.getElementById('productName').value,
+        description: document.getElementById('productDescription').value,
+        price: Number(document.getElementById('productPrice').value || 0),
+        currency: 'EUR',
+        category: document.getElementById('productCategory').value,
+        stock: 0,
+        imageUrl: null,
+        active: true,
+        attributes: JSON.parse(document.getElementById('productPayload').value || '{}')
+      };
+    }
+
+    async function loadProducts() {
+      const endpoint = state.productSource === 'PUBLIC' ? '/api/v1/products' : '/api/custom/products';
+      try {
+        const products = await apiFetch(endpoint);
+        renderCards(products);
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) {
+          clearAuthState();
+          renderCards([]);
+          alert('Session expired or insufficient permissions. Please sign in again.');
+          return;
+        }
+        alert('Failed to load products: ' + error.message);
+      }
+    }
+
+    async function fetchCurrentSource() {
+      try {
+        return await apiFetch('/api/data-source');
+      } catch {
+        return null;
+      }
+    }
+
+    async function toggleSource() {
+      const nextSource = state.productSource === 'PUBLIC' ? 'CUSTOM' : 'PUBLIC';
+      const response = await apiFetch(`/api/data-source/${nextSource}`, { method: 'PUT' });
+      state.productSource = response.source || nextSource;
+      localStorage.setItem('productSource', state.productSource);
+      applySourceUi();
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderValidationDetails(payload) {
+      const message = payload?.message || payload?.detail || (payload?.valid ? 'Payload is valid.' : 'Validation failed.');
+      const errors = Array.isArray(payload?.errors) ? payload.errors : [];
+      if (!errors.length) return message;
+      const numbered = errors.map((item, i) => (i + 1) + '. ' + item).join('\n');
+      return message + '\n\n' + numbered;
+    }
+
+    function showValidationResult(resultDivId, valid, details) {
+      const resultDiv = document.getElementById(resultDivId);
+      if (!resultDiv) return;
+      resultDiv.textContent = '';
+      const title = document.createElement('strong');
+      title.style.color = valid ? 'green' : 'red';
+      title.textContent = valid ? 'OK Valid' : 'X Invalid';
+      const pre = document.createElement('pre');
+      pre.style.whiteSpace = 'pre-wrap';
+      pre.style.marginTop = '8px';
+      pre.textContent = details || 'Validation finished with no details.';
+      resultDiv.appendChild(title);
+      resultDiv.appendChild(pre);
+      resultDiv.style.display = 'block';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const roleBadge = document.getElementById('roleBadge');
+      if (roleBadge) roleBadge.textContent = state.role || 'No role';
+
+      const serverSource = await fetchCurrentSource();
+      if (serverSource?.source) {
+        state.productSource = serverSource.source;
+        localStorage.setItem('productSource', state.productSource);
+      }
+
+      applySourceUi();
+      applyRoleUi();
+      showAppForAuth(!!state.role);
+      document.getElementById('accessToken').value = 'Stored in secure HttpOnly cookie';
+      document.getElementById('refreshToken').value = 'Stored in secure HttpOnly cookie';
+
+      const submitBtn = document.querySelector('#loginForm button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.onclick = async event => {
+          event.preventDefault();
+          try {
+            const username = document.getElementById('username')?.value;
+            const password = document.getElementById('password')?.value;
+            if (!username || !password) {
+              alert('Please enter username and password');
+              return;
+            }
+            const auth = await apiFetch('/api/auth/login', {
+              method: 'POST',
+              body: JSON.stringify({ username, password })
+            });
+            state.role = auth.role || '';
+            localStorage.setItem('role', state.role);
+            document.getElementById('roleBadge').textContent = state.role || 'No role';
+            document.getElementById('accessToken').value = 'Stored in secure HttpOnly cookie';
+            document.getElementById('refreshToken').value = 'Stored in secure HttpOnly cookie';
+            applyRoleUi();
+            showAppForAuth(true);
+            await loadProducts();
+          } catch (error) {
+            alert('Login failed: ' + error.message);
+          }
+        };
+      }
+
+      const logout = async () => {
+        try {
+          await apiFetch('/api/auth/logout', { method: 'POST' });
+        } catch {
+          // ignore network errors on logout
+        }
+        clearAuthState();
+      };
+
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.onclick = logout;
+      const logoutMainBtn = document.getElementById('logoutMainBtn');
+      if (logoutMainBtn) logoutMainBtn.onclick = logout;
+
+      const productsContainer = document.getElementById('products');
+      if (productsContainer) {
+        productsContainer.addEventListener('click', async event => {
+          const editButton = event.target.closest('.card-edit-btn');
+          const deleteButton = event.target.closest('.card-delete-btn');
+
+          if (editButton) {
+            const product = JSON.parse(decodeURIComponent(editButton.dataset.product));
+            document.getElementById('productId').value = product.id || '';
+            document.getElementById('productName').value = product.name || '';
+            document.getElementById('productPrice').value = product.price ?? '';
+            document.getElementById('productCategory').value = product.category || '';
+            document.getElementById('productDescription').value = product.description || '';
+            document.getElementById('productPayload').value = JSON.stringify(product.attributes || {}, null, 2);
+            return;
+          }
+
+          if (deleteButton) {
+            const id = deleteButton.dataset.id;
+            const endpoint = state.productSource === 'PUBLIC' ? `/api/v1/products/${id}` : `/api/custom/products/${id}`;
+            await apiFetch(endpoint, { method: 'DELETE' });
+            await loadProducts();
+          }
+        });
+      }
+
+      const createBtn = document.getElementById('createProductBtn');
+      if (createBtn) {
+        createBtn.addEventListener('click', async () => {
+          const endpoint = state.productSource === 'PUBLIC' ? '/api/v1/products' : '/api/custom/products';
+          await apiFetch(endpoint, { method: 'POST', body: JSON.stringify(getProductPayload()) });
+          await loadProducts();
+        });
+      }
+
+      const updateBtn = document.getElementById('updateProductBtn');
+      if (updateBtn) {
+        updateBtn.addEventListener('click', async () => {
+          const productId = document.getElementById('productId').value;
+          if (!productId) {
+            alert('Provide product id to update');
+            return;
+          }
+          const endpoint = state.productSource === 'PUBLIC' ? `/api/v1/products/${productId}` : `/api/custom/products/${productId}`;
+          await apiFetch(endpoint, { method: 'PUT', body: JSON.stringify(getProductPayload()) });
+          await loadProducts();
+        });
+      }
+
+      const deleteBtn = document.getElementById('deleteProductBtn');
+      if (deleteBtn) {
+        deleteBtn.addEventListener('click', async () => {
+          const productId = document.getElementById('productId').value;
+          if (!productId) {
+            alert('Provide product id to delete');
+            return;
+          }
+          const endpoint = state.productSource === 'PUBLIC' ? `/api/v1/products/${productId}` : `/api/custom/products/${productId}`;
+          await apiFetch(endpoint, { method: 'DELETE' });
+          await loadProducts();
+        });
+      }
+
+      const loadProductsBtn = document.getElementById('loadProductsBtn');
+      if (loadProductsBtn) loadProductsBtn.addEventListener('click', loadProducts);
+
+      const reloadProductsBtn = document.getElementById('reloadProductsBtn');
+      if (reloadProductsBtn) reloadProductsBtn.addEventListener('click', loadProducts);
+
+      const clearProductsBtn = document.getElementById('clearProductsBtn');
+      if (clearProductsBtn) clearProductsBtn.addEventListener('click', () => renderCards([]));
+
+      const sourceToggleBtn = document.getElementById('sourceToggleBtn');
+      if (sourceToggleBtn) {
+        sourceToggleBtn.addEventListener('click', async () => {
+          await toggleSource();
+          await loadProducts();
+        });
+      }
+
+      const loadXmlExampleBtn = document.getElementById('loadXmlExampleBtn');
+      if (loadXmlExampleBtn) {
+        loadXmlExampleBtn.addEventListener('click', () => {
+          document.getElementById('xmlInput').value = xmlExample;
+          document.getElementById('xmlValidationResult').style.display = 'none';
+        });
+      }
+
+      const loadJsonExampleBtn = document.getElementById('loadJsonExampleBtn');
+      if (loadJsonExampleBtn) {
+        loadJsonExampleBtn.addEventListener('click', () => {
+          document.getElementById('jsonInput').value = jsonExample;
+          document.getElementById('jsonValidationResult').style.display = 'none';
+        });
+      }
+
+      const downloadXmlBtn = document.getElementById('downloadXmlBtn');
+      if (downloadXmlBtn) {
+        downloadXmlBtn.addEventListener('click', () => {
+          const xmlContent = document.getElementById('xmlInput').value || xmlExample;
+          downloadTextFile('product-example.xml', xmlContent, 'application/xml');
+        });
+      }
+
+      const downloadJsonBtn = document.getElementById('downloadJsonBtn');
+      if (downloadJsonBtn) {
+        downloadJsonBtn.addEventListener('click', () => {
+          const jsonContent = document.getElementById('jsonInput').value || jsonExample;
+          downloadTextFile('product-example.json', jsonContent, 'application/json');
+        });
+      }
+
+      const validateXmlBtn = document.getElementById('validateXmlBtn');
+      if (validateXmlBtn) {
+        validateXmlBtn.addEventListener('click', async () => {
+          const xmlContent = document.getElementById('xmlInput').value;
+          if (!xmlContent.trim()) {
+            alert('Please enter XML content');
+            return;
+          }
+          try {
+            const result = await apiFetch('/api/v1/products/validate/xml', {
+              method: 'POST',
+              body: xmlContent,
+              headers: { 'Content-Type': 'application/xml' }
+            });
+            showValidationResult('xmlValidationResult', result?.valid !== false, renderValidationDetails(result));
+          } catch (error) {
+            showValidationResult('xmlValidationResult', false, renderValidationDetails(error?.body || { detail: error.message }));
+          }
+        });
+      }
+
+      const validateJsonBtn = document.getElementById('validateJsonBtn');
+      if (validateJsonBtn) {
+        validateJsonBtn.addEventListener('click', async () => {
+          const jsonContent = document.getElementById('jsonInput').value;
+          if (!jsonContent.trim()) {
+            alert('Please enter JSON content');
+            return;
+          }
+          try {
+            const result = await apiFetch('/api/v1/products/validate/json', {
+              method: 'POST',
+              body: jsonContent,
+              headers: { 'Content-Type': 'application/json' }
+            });
+            showValidationResult('jsonValidationResult', result?.valid !== false, renderValidationDetails(result));
+          } catch (error) {
+            showValidationResult('jsonValidationResult', false, renderValidationDetails(error?.body || { detail: error.message }));
+          }
+        });
+      }
+
+      const saveXmlBtn = document.getElementById('saveXmlBtn');
+      if (saveXmlBtn) {
+        saveXmlBtn.addEventListener('click', async () => {
+          const xmlContent = document.getElementById('xmlInput').value;
+          if (!xmlContent.trim()) {
+            alert('Please enter XML content');
+            return;
+          }
+          await apiFetch('/api/v1/products/import/xml', {
+            method: 'POST',
+            body: xmlContent,
+            headers: { 'Content-Type': 'application/xml' }
+          });
+          alert('XML product saved successfully.');
+        });
+      }
+
+      const saveJsonBtn = document.getElementById('saveJsonBtn');
+      if (saveJsonBtn) {
+        saveJsonBtn.addEventListener('click', async () => {
+          const jsonContent = document.getElementById('jsonInput').value;
+          if (!jsonContent.trim()) {
+            alert('Please enter JSON content');
+            return;
+          }
+          await apiFetch('/api/v1/products/import/json', {
+            method: 'POST',
+            body: jsonContent,
+            headers: { 'Content-Type': 'application/json' }
+          });
+          alert('JSON product saved successfully.');
+        });
+      }
+
+      const importBtn = document.getElementById('importBtn');
+      if (importBtn) {
+        importBtn.addEventListener('click', async () => {
+          const xmlFileInput = document.getElementById('xmlFile');
+          const jsonFileInput = document.getElementById('jsonFile');
+          const xmlFile = xmlFileInput.files[0];
+          const jsonFile = jsonFileInput.files[0];
+
+          if (!xmlFile && !jsonFile) {
+            alert('Select at least one file (XML or JSON).');
+            return;
+          }
+
+          if (xmlFile && jsonFile) {
+            const formData = new FormData();
+            formData.append('xmlFile', xmlFile);
+            formData.append('jsonFile', jsonFile);
+            await apiFetch('/api/v1/products/import', { method: 'POST', body: formData });
+          } else if (xmlFile) {
+            await apiFetch('/api/v1/products/import/xml', {
+              method: 'POST',
+              body: await xmlFile.text(),
+              headers: { 'Content-Type': 'application/xml' }
+            });
+          } else {
+            await apiFetch('/api/v1/products/import/json', {
+              method: 'POST',
+              body: await jsonFile.text(),
+              headers: { 'Content-Type': 'application/json' }
+            });
+          }
+
+          xmlFileInput.value = '';
+          jsonFileInput.value = '';
+          await loadProducts();
+        });
+      }
+
+      const soapSearchBtn = document.getElementById('soapSearchBtn');
+      if (soapSearchBtn) {
+        soapSearchBtn.addEventListener('click', async () => {
+          const term = document.getElementById('soapQuery').value;
+          const result = await apiFetch(`/api/soap/products/search?term=${encodeURIComponent(term)}`);
+          document.getElementById('soapResults').textContent = JSON.stringify(result, null, 2);
+        });
+      }
+
+      const weatherSearchBtn = document.getElementById('weatherSearchBtn');
+      if (weatherSearchBtn) {
+        weatherSearchBtn.addEventListener('click', async () => {
+          const city = document.getElementById('cityQuery').value;
+          const result = await apiFetch(`/api/weather/search?city=${encodeURIComponent(city)}`);
+          document.getElementById('weatherResults').textContent = JSON.stringify(result, null, 2);
+        });
+      }
+
+      const graphqlBtn = document.getElementById('graphqlBtn');
+      if (graphqlBtn) {
+        graphqlBtn.addEventListener('click', async () => {
+          const query = document.getElementById('graphqlQuery').value;
+          const result = await apiFetch('/graphql', { method: 'POST', body: JSON.stringify({ query }) });
+          document.getElementById('graphqlResults').textContent = JSON.stringify(result, null, 2);
+        });
+      }
+
+      if (state.role) {
+        await loadProducts();
+      }
+    });
+  </script>
+</body>
+</html>

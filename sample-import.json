@@ -1,0 +1,9 @@
+{
+  "name": "Imported Desk Stand",
+  "description": "Adjustable stand for laptops and tablets",
+  "price": 39.99,
+  "currency": "EUR",
+  "category": "Office",
+  "stock": 25,
+  "active": true
+}

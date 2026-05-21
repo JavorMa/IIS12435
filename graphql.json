@@ -1,0 +1,1 @@
+{"query":"query { products { id name price category } }"}

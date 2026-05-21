@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "hr.algebra.issfinal.grpc.weather";
+option java_outer_classname = "WeatherProto";
+
+package weather;
+
+service WeatherService {
+  rpc GetTemperature (WeatherRequest) returns (WeatherResponse);
+}
+
+message WeatherRequest {
+  string cityQuery = 1;
+}
+
+message WeatherReading {
+  string city = 1;
+  double temperature = 2;
+  string description = 3;
+}
+
+message WeatherResponse {
+  repeated WeatherReading readings = 1;
+}
